@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de funciones cuadráticas y parábolas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0e2442; --muted:#5d6e87; --line:#dfe8f3; --accent:#0f3560; --azure:#2f7be5; --gold:#f2b134; --coral:#e4572e; --green:#17a673;
+  --serif:"Fraunces",Georgia,"Times New Roman",serif; --sans:"Inter","Segoe UI",system-ui,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:var(--sans);line-height:1.55;background:#f2f6fb radial-gradient(#d6e1ef 1px,transparent 1px) 0 0/22px 22px}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{position:relative;overflow:hidden;color:#fff;padding:60px 24px 104px;background:radial-gradient(900px 420px at 88% 0%,#2f7be5 0%,transparent 62%),linear-gradient(135deg,#091f3c,#0f3560 62%,#175a9a)}
+.hero svg{position:absolute;right:-30px;top:0;width:min(820px,95%);height:auto;pointer-events:none}
+.hero .curve{fill:none;stroke:var(--gold);stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.6s .3s cubic-bezier(.3,.7,.2,1) forwards}
+.hero .pt{opacity:0;animation:show .6s 2.4s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes show{to{opacity:1}}
+.hero .wrap{position:relative}
+.badge{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:5px 15px;border-radius:99px;font-size:.85rem;font-weight:500;margin-bottom:20px}
+.hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(2.1rem,5.2vw,3.8rem);line-height:1.06;margin:0 0 14px;max-width:660px;letter-spacing:-.01em}
+.hero p{max-width:500px;color:#cfe0f5;font-size:1.08rem;margin:0}
+.ficha{position:relative;margin:-60px 24px 0;background:#fff;border-radius:20px;padding:22px 28px;box-shadow:0 22px 44px -20px rgba(9,31,60,.5),0 2px 6px rgba(9,31,60,.08);display:grid;grid-template-columns:1.1fr 1.1fr 1.7fr 1fr;gap:18px 30px}
+.ficha h4{margin:0 0 4px;font:600 .8rem var(--sans);color:var(--muted)}
+.ficha p{margin:0;font-size:.92rem;font-weight:600;line-height:1.55}
+nav{position:sticky;top:0;z-index:10;padding:20px 24px 0;pointer-events:none}
+nav .wrap{pointer-events:auto;display:flex;gap:4px;width:max-content;max-width:100%;overflow-x:auto;background:#fff;border-radius:99px;padding:5px;box-shadow:0 8px 24px -10px rgba(9,31,60,.4),0 0 0 1px var(--line)}
+nav button{border:0;background:none;padding:10px 22px;border-radius:99px;font:600 .92rem var(--sans);color:var(--muted);cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+nav button:hover{color:var(--ink)}
+nav button.on{background:var(--accent);color:#fff}
+nav button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid #8fb4ee;outline-offset:2px}
+main{padding:22px 24px 10px}
+section.tab{display:none}
+section.tab.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(310px,1fr);gap:24px;align-items:start}
+.card{background:#fff;border-radius:20px;padding:24px;box-shadow:0 16px 36px -24px rgba(9,31,60,.45),0 1px 3px rgba(9,31,60,.08)}
+.card h2{font-family:var(--serif);font-size:1.3rem;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.card h2::before{content:"";width:6px;height:22px;border-radius:3px;background:linear-gradient(var(--azure),var(--gold))}
+.card h3{font-size:.95rem;margin:20px 0 8px}
+#fx{font-family:var(--serif);font-style:italic;font-size:clamp(1.5rem,3vw,2.1rem);text-align:center;color:var(--accent);background:linear-gradient(90deg,#eaf3ff,#fff6e3);border-radius:14px;padding:10px 12px;margin-bottom:16px}
+.plot{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;height:min(62vw,520px);min-height:340px;box-shadow:inset 0 2px 10px rgba(9,31,60,.05)}
+canvas{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.btn{border:1px solid #d3deee;background:#fff;border-radius:99px;padding:8px 16px;font:600 .84rem var(--sans);color:var(--ink);cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:hover{background:#f3f8ff;transform:translateY(-1px);box-shadow:0 6px 14px -8px rgba(9,31,60,.4)}
+.btn.main{background:linear-gradient(135deg,#2f7be5,#1b55b5);color:#fff;border-color:transparent}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.82rem;color:var(--muted);margin-left:auto}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.hint{font-size:.82rem;color:var(--muted);margin:12px 0 0}
+.row{display:grid;grid-template-columns:30px 1fr 78px;gap:14px;align-items:center;margin:14px 0}
+.row label{font:italic 700 1.3rem var(--serif);color:var(--accent)}
+.row input[type=number],.bz input{width:100%;padding:7px 9px;border:1px solid #d3deee;border-radius:10px;font:600 .95rem var(--sans);color:var(--ink);background:#f8fbff}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;background:linear-gradient(90deg,#cfe1fb,#fbe4b3);outline-offset:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--azure);border:3px solid #fff;box-shadow:0 2px 8px rgba(9,31,60,.4);cursor:grab}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--azure);border:3px solid #fff;box-shadow:0 2px 8px rgba(9,31,60,.4);cursor:grab}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#f5f9ff;border-radius:12px;padding:10px 14px;border-left:4px solid #c4d5ec}
+.tile.wide{grid-column:1/-1}
+.tile.gold{border-color:var(--gold);background:#fffaf0}
+.tile.coral{border-color:var(--coral);background:#fff6f3}
+.tile.green{border-color:var(--green);background:#f2fbf7}
+.tile small{display:block;color:var(--muted);font-size:.78rem}
+.tile b{font-size:1rem;font-weight:600}
+.aviso{display:none;background:#fff4e0;border:1px solid #f0cf94;color:#7a5200;padding:10px 14px;border-radius:12px;font-size:.88rem;margin-bottom:12px}
+.lectura{background:linear-gradient(135deg,#eef5ff,#f8fbff);border-radius:14px;padding:14px 18px;margin-top:16px;font-size:.92rem}
+.lectura p{margin:6px 0}
+.pasos{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:12px 18px;background:#fff;font-size:.9rem}
+.pasos summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.pasos p{margin:8px 0}
+.doc{max-width:880px;margin:0 auto;font-family:var(--serif);font-size:1.06rem;line-height:1.75;padding:34px 40px}
+.doc h2{font-size:1.45rem;margin-top:28px}
+.doc h2:first-child{margin-top:0}
+.doc .formula{background:linear-gradient(90deg,#eaf3ff,#fff6e3);border-radius:14px;padding:12px 18px;text-align:center;font-size:1.3rem;margin:12px 0}
+.doc table{border-collapse:separate;border-spacing:0;width:100%;font-family:var(--sans);font-size:.92rem;margin:12px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.doc th,.doc td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line)}
+.doc tr:last-child td{border-bottom:0}
+.doc th{background:#eef5ff}
+.bz{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin:16px 0}
+.bz label{font-size:.85rem;color:var(--muted);display:block;margin-bottom:4px}
+.res{background:linear-gradient(135deg,#effaf5,#f8fdfb);border-left:4px solid var(--green);padding:14px 18px;border-radius:0 14px 14px 0;font-size:.94rem}
+.res p{margin:6px 0}
+footer{text-align:center;color:var(--muted);font-size:.82rem;padding:18px 24px 34px}
+.cmp{font-family:var(--sans);width:100%;border-collapse:collapse;font-size:.88rem;margin:10px 0}
+.cmp th,.cmp td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+.cmp th{background:#eef5ff;font-size:.8rem}
+.cmp th:not(:first-child){text-align:right}
+.cmp td.n{font-variant-numeric:tabular-nums;text-align:right}
+.cmp tr.cs td{background:#f5f9ff;font-weight:600}
+.cmp .ok{color:var(--green);font-weight:700}
+.tblwrap{overflow-x:auto}
+pre.pseudo{background:#0e2442;color:#dbe8fb;border-radius:14px;padding:16px 20px;font:.85rem/1.6 Consolas,monospace;overflow-x:auto}
+#informe{display:none}
+#informe{font-family:var(--sans);color:#111;font-size:11pt;line-height:1.5}
+#informe h1{font-family:var(--serif);font-size:20pt;margin:0 0 4px;color:#0f3560}
+#informe h2{font-family:var(--serif);font-size:13pt;margin:18px 0 6px;color:#0f3560;border-bottom:1.5px solid #0f3560;padding-bottom:3px}
+#informe .meta{font-size:9.5pt;color:#444;margin-bottom:6px}
+#informe table{border-collapse:collapse;width:100%;font-size:10pt}
+#informe td,#informe th{border:1px solid #bbb;padding:5px 9px;text-align:left}
+#informe th{background:#eef3fa;width:34%}
+#informe img{width:100%;border:1px solid #bbb;margin:6px 0}
+#informe p{margin:5px 0}
+@media print{
+  @page{size:A4;margin:16mm}
+  body{background:#fff!important}
+  body>*:not(#informe){display:none!important}
+  #informe{display:block!important}
+  #informe h2,#informe img,#informe table{break-inside:avoid}
+  #informe h2{break-after:avoid}
+  #informe img{max-height:105mm;object-fit:contain}
+}
+@media(max-width:960px){.grid{grid-template-columns:1fr}.ficha{grid-template-columns:1fr 1fr}.hero svg{opacity:.35}}
+@media(max-width:560px){.ficha{grid-template-columns:1fr}.doc{padding:22px 18px}}
+@media(prefers-reduced-motion:reduce){.hero .curve{animation:none;stroke-dashoffset:0}.hero .pt{animation:none;opacity:1}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <svg viewBox="0 0 800 430" aria-hidden="true">
+    <path d="M0 215H800M0 107H800M0 322H800M200 0V430M400 0V430M600 0V430" stroke="rgba(255,255,255,.1)" fill="none"/>
+    <path d="M400 20V415" stroke="rgba(255,255,255,.4)" stroke-dasharray="6 7" fill="none"/>
+    <path class="curve" pathLength="1" d="M60 20Q400 780 740 20"/>
+    <circle class="pt" cx="400" cy="400" r="20" fill="rgba(242,177,52,.28)"/>
+    <circle class="pt" cx="400" cy="400" r="8" fill="#f2b134" stroke="#fff" stroke-width="3"/>
+  </svg>
+  <div class="wrap">
+    <span class="badge">Administración de Empresas</span>
+    <h1>Funciones cuadráticas y parábolas</h1>
+    <p>Simulador interactivo para explorar f(x) = ax² + bx + c y ver cómo cada coeficiente cambia la gráfica.</p>
+  </div>
+</header>
+<div class="wrap" style="padding:0"><div class="ficha">
+  <div><h4>Universidad</h4><p>Universidad de Pamplona<br>Administración de Empresas</p></div>
+  <div><h4>Docente</h4><p>Wilson Armando Castellanos Vera<br>Introducción a la Matemática</p></div>
+  <div><h4>Integrantes</h4><p>Harold Josue Lozano Misse<br>José Daniel Colmenares Sánchez<br>Alvaro Stevan Takemiche Estupiñan<br>Alber Alexander Moreno Cárdenas</p></div>
+  <div><h4>Grupo</h4><p>Grupo N.º 8</p><h4 style="margin-top:10px">Tema</h4><p>Ecuación y función cuadrática</p><h4 style="margin-top:10px">Fecha de entrega</h4><p>12 de diciembre de 2026</p></div>
+</div></div>
+
+<nav><div class="wrap">
+  <button class="on" data-tab="sim">Simulador</button>
+  <button data-tab="teo">Teoría</button>
+  <button data-tab="emp">Aplicación empresarial</button>
+  <button data-tab="cas">Casos de prueba</button>
+</div></nav>
+
+<main><div class="wrap">
+
+<!-- ================= SIMULADOR ================= -->
+<section class="tab on" id="sim">
+<div class="grid">
+  <div class="card">
+    <div id="fx"></div>
+    <div class="plot"><canvas id="cv" aria-label="Gráfica de la parábola"></canvas></div>
+    <div class="tools">
+      <button class="btn" id="zin">Acercar +</button>
+      <button class="btn" id="zout">Alejar −</button>
+      <button class="btn" id="fit">Ajustar vista</button>
+      <button class="btn" id="home">Restablecer</button>
+      <button class="btn main" id="informe-btn">Generar informe (PDF)</button>
+      <div class="legend">
+        <span><i style="background:#e09a12"></i>Vértice</span>
+        <span><i style="background:#e4572e"></i>Raíces</span>
+        <span><i style="background:#17a673"></i>Corte con y</span>
+      </div>
+    </div>
+    <p class="hint" id="escala" style="display:none">Nota: en esta vista los ejes x e y tienen escalas distintas para que se vea toda la parábola. Pulsa «Restablecer» para volver a la misma escala.</p>
+    <p class="hint">Mueve el cursor sobre la gráfica para leer puntos. Arrastra para desplazarla y usa la rueda del ratón para acercar.</p>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>Parámetros</h2>
+      <div class="aviso" id="aviso">Con a = 0 la función deja de ser cuadrática: se convierte en una recta. Usa un valor distinto de cero.</div>
+      <div class="row"><label>a</label><input type="range" id="sa" min="-5" max="5" step="0.1"><input type="number" id="na" step="0.1"></div>
+      <div class="row"><label>b</label><input type="range" id="sb" min="-20" max="20" step="0.1"><input type="number" id="nb" step="0.1"></div>
+      <div class="row"><label>c</label><input type="range" id="sc" min="-20" max="20" step="0.1"><input type="number" id="nc" step="0.1"></div>
+      <h3>Ejemplos rápidos</h3>
+      <div class="chips">
+        <button class="btn" data-p="1,-4,3">Dos raíces</button>
+        <button class="btn" data-p="1,-4,4">Una raíz</button>
+        <button class="btn" data-p="1,0,2">Sin raíces</button>
+        <button class="btn" data-p="-1,6,-5">Abre hacia abajo</button>
+        <button class="btn" data-p="0.3,0,0">Parábola ancha</button>
+        <button class="btn" data-p="3,0,0">Parábola estrecha</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:22px">
+      <h2>Resultados</h2>
+      <div class="tiles">
+        <div class="tile gold wide"><small>Vértice</small><b id="r-ver"></b></div>
+        <div class="tile coral wide"><small>Raíces</small><b id="r-rai"></b></div>
+        <div class="tile"><small>Eje de simetría</small><b id="r-eje"></b></div>
+        <div class="tile"><small>Discriminante (Δ)</small><b id="r-dis"></b></div>
+        <div class="tile green"><small>Corte con el eje y</small><b id="r-y"></b></div>
+        <div class="tile"><small>Concavidad</small><b id="r-con"></b></div>
+        <div class="tile"><small>Rango</small><b id="r-ran"></b></div>
+        <div class="tile"><small>Dominio</small><b>Todos los reales</b></div>
+        <div class="tile wide"><small>Forma canónica</small><b id="r-can"></b></div>
+      </div>
+      <div class="lectura"><b>Cómo leer esta gráfica</b><div id="lectura"></div></div>
+      <details class="pasos"><summary>Ver el procedimiento paso a paso</summary><div id="pasos"></div></details>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ================= TEORÍA ================= -->
+<section class="tab" id="teo">
+<div class="card doc">
+  <h2>¿Qué es una función cuadrática?</h2>
+  <p>Una función cuadrática es aquella cuya variable de mayor grado es x² . Se escribe en su forma general y su gráfica siempre es una curva llamada <b>parábola</b>.</p>
+  <div class="formula"><i>f</i>(x) = <i>a</i>x² + <i>b</i>x + <i>c</i>, &nbsp; con <i>a</i> ≠ 0</div>
+
+  <h2>Qué hace cada coeficiente</h2>
+  <table>
+    <tr><th>Coeficiente</th><th>Efecto sobre la parábola</th></tr>
+    <tr><td><i>a</i></td><td>Si es positivo abre hacia arriba; si es negativo, hacia abajo. Mientras mayor sea |a|, más cerrada es la curva.</td></tr>
+    <tr><td><i>b</i></td><td>Junto con a, desplaza el vértice horizontalmente (x = −b / 2a).</td></tr>
+    <tr><td><i>c</i></td><td>Es el valor donde la curva corta el eje y, es decir, f(0) = c.</td></tr>
+  </table>
+
+  <h2>Elementos importantes</h2>
+  <p><b>Vértice.</b> Es el punto más alto o más bajo de la parábola.</p>
+  <div class="formula">V = ( −b / 2a , f(−b / 2a) )</div>
+  <p><b>Discriminante.</b> Indica cuántas veces la curva corta el eje x.</p>
+  <div class="formula">Δ = b² − 4ac</div>
+  <table>
+    <tr><th>Valor de Δ</th><th>Raíces reales</th><th>Qué se ve</th></tr>
+    <tr><td>Δ &gt; 0</td><td>Dos distintas</td><td>Corta el eje x en dos puntos</td></tr>
+    <tr><td>Δ = 0</td><td>Una (doble)</td><td>Toca el eje x solo en el vértice</td></tr>
+    <tr><td>Δ &lt; 0</td><td>Ninguna</td><td>No toca el eje x</td></tr>
+  </table>
+  <p><b>Raíces.</b> Son los valores de x donde f(x) = 0 y se calculan con la fórmula general:</p>
+  <div class="formula">x = ( −b ± √(b² − 4ac) ) / 2a</div>
+  <p><b>Eje de simetría.</b> Es la recta vertical x = −b / 2a que divide la parábola en dos mitades iguales.</p>
+
+  <h2>Ejemplo resuelto: f(x) = x² − 4x + 3</h2>
+  <p>Aquí a = 1, b = −4 y c = 3.</p>
+  <p>1) Vértice: x = −(−4) / 2(1) = 2, y f(2) = 4 − 8 + 3 = −1. Entonces V = (2, −1).<br>
+     2) Discriminante: Δ = 16 − 12 = 4, que es positivo, así que hay dos raíces.<br>
+     3) Raíces: x = (4 ± 2) / 2, es decir x = 3 y x = 1.<br>
+     4) Corte con el eje y: f(0) = 3.</p>
+  <p>Puedes comprobarlo en la pestaña <b>Simulador</b> con el ejemplo “Dos raíces”.</p>
+</div>
+</section>
+
+<!-- ================= EMPRESARIAL ================= -->
+<section class="tab" id="emp">
+<div class="grid">
+  <div class="card">
+    <h2>Maximizar la utilidad de un negocio</h2>
+    <p style="font-size:.95rem">En muchos negocios el precio baja cuando se quiere vender más unidades. Si el precio es p = m − n·q, los ingresos son q·p y la utilidad queda como una función cuadrática de la cantidad q:</p>
+    <div class="lectura" style="text-align:center;font-family:var(--serif);font-size:1.15rem">U(q) = −n·q² + (m − v)·q − F</div>
+    <p style="font-size:.88rem;color:var(--muted)">m = precio máximo, n = caída del precio por unidad, v = costo variable por unidad, F = costos fijos.</p>
+    <div class="bz">
+      <div><label for="m">Precio máximo m ($)</label><input type="number" id="m" value="100"></div>
+      <div><label for="n">Caída del precio n</label><input type="number" id="n" value="2" step="0.1" min="0.1"></div>
+      <div><label for="v">Costo variable v ($)</label><input type="number" id="v" value="20"></div>
+      <div><label for="F">Costos fijos F ($)</label><input type="number" id="F" value="300" min="0"></div>
+    </div>
+    <div class="tools"><button class="btn main" id="envia">Ver esta utilidad en el simulador</button><button class="btn" id="informe-btn2">Generar informe</button></div>
+  </div>
+  <div class="card">
+    <h2>Resultado del análisis</h2>
+    <div class="res" id="bres"></div>
+    <p style="font-size:.85rem;color:var(--muted);margin-top:14px">El vértice de la parábola es la cantidad que deja la mayor utilidad. Las raíces son los puntos de equilibrio: ahí el negocio no gana ni pierde.</p>
+  </div>
+</div>
+</section>
+
+
+<!-- ================= CASOS DE PRUEBA ================= -->
+<section class="tab" id="cas">
+<div class="card" style="margin-bottom:22px">
+  <h2>Comparación: procedimiento analítico vs. simulador</h2>
+  <p style="font-size:.92rem">Los valores analíticos se resolvieron a mano (redondeados a 2 decimales). Los valores del simulador se calculan en este momento con las mismas fórmulas. Diferencia = |analítico − simulador| y error relativo (%) = diferencia / |analítico| × 100.</p>
+  <div class="tblwrap"><table class="cmp" id="cmp"></table></div>
+  <p class="hint">Valores en miles de pesos. Las pequeñas diferencias en las raíces de los casos 1 y 3 vienen del redondeo a mano (√4000 ≈ 63,25 y √1200 ≈ 34,64); el simulador usa todos los decimales.</p>
+</div>
+<div class="card">
+  <h2>Cómo funciona el simulador</h2>
+  <pre class="pseudo">1. LEER a, b, c
+2. SI a = 0 ENTONCES avisar que no es cuadrática y detener
+3. Δ ← b² − 4ac
+4. h ← −b / (2a)        k ← a·h² + b·h + c      (vértice V = (h, k))
+5. SI Δ &gt; 0  ENTONCES x₁, x₂ ← (−b ∓ √Δ) / (2a)
+   SI Δ = 0  ENTONCES x ← h
+   SI Δ &lt; 0  ENTONCES "no hay raíces reales"
+6. Corte con y ← c
+7. MOSTRAR resultados y DIBUJAR la parábola punto a punto</pre>
+</div>
+</section>
+
+</div></main>
+<div id="informe"></div>
+<footer>Universidad de Pamplona, Administración de Empresas, 2026</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const C = {curve:"#2f7be5", vertex:"#e09a12", root:"#e4572e", icept:"#17a673", grid:"#dfe8f3", minor:"#f0f4fa", axis:"#33496b", text:"#5d6e87"};
+const fmt = n => (Math.abs(n) < 1e-9 ? 0 : n).toLocaleString("es-CO", {maximumFractionDigits: 2}).replace("-", "−");
+const cv = $("cv"), ctx = cv.getContext("2d");
+let W = 0, H = 0, sx = 40, sy = 40, cx = 0, cy = 0, mouse = null, drag = null;
+let a = 1, b = -4, c = 3;
+const base = {a:5, b:20, c:20};
+let lim = {...base};
+
+/* ---------- Cambio de pestañas ---------- */
+document.querySelectorAll("nav button").forEach(btn => btn.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === btn));
+  document.querySelectorAll("section.tab").forEach(x => x.classList.toggle("on", x.id === btn.dataset.tab));
+  if (btn.dataset.tab === "sim") resize();
+});
+
+/* ---------- Cálculos ---------- */
+function analizar(a, b, c) {
+  const D = b*b - 4*a*c, h = -b/(2*a), k = a*h*h + b*h + c;
+  let roots = [];
+  if (D > 1e-12) roots = [(-b - Math.sqrt(D))/(2*a), (-b + Math.sqrt(D))/(2*a)].sort((p, q) => p - q);
+  else if (Math.abs(D) <= 1e-12) roots = [h];
+  return {D, h, k, roots};
+}
+function polinomio(a, b, c) {
+  let t = (a === 1 ? "" : a === -1 ? "−" : fmt(a)) + "x²";
+  if (b) t += (b < 0 ? " − " : " + ") + (Math.abs(b) === 1 ? "" : fmt(Math.abs(b))) + "x";
+  if (c) t += (c < 0 ? " − " : " + ") + fmt(Math.abs(c));
+  return t;
+}
+
+/* ---------- Dibujo ---------- */
+function resize() {
+  const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  if (!r.width) return;
+  W = r.width; H = r.height;
+  cv.width = W*d; cv.height = H*d;
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  draw();
+}
+const X = x => W/2 + (x - cx)*sx, Y = y => H/2 - (y - cy)*sy;
+const invX = px => (px - W/2)/sx + cx;
+
+function draw() {
+  if (!W) return;
+  ctx.clearRect(0, 0, W, H);
+  const nice = [0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10,20,50,100,200,500,1000,2000,5000,10000];
+  const stx = nice.find(v => v*sx >= 46) || 10000, sty = nice.find(v => v*sy >= 46) || 10000;
+  const x0 = invX(0), x1 = invX(W), y1 = cy + H/2/sy, y0 = cy - H/2/sy;
+  $("escala").style.display = Math.abs(sx/sy - 1) > 0.05 ? "block" : "none";
+
+  ctx.lineWidth = 1; ctx.strokeStyle = C.minor; ctx.beginPath();
+  if (stx/5*sx >= 10) for (let x = Math.ceil(x0/(stx/5))*(stx/5); x <= x1; x += stx/5) { ctx.moveTo(X(x), 0); ctx.lineTo(X(x), H); }
+  if (sty/5*sy >= 10) for (let y = Math.ceil(y0/(sty/5))*(sty/5); y <= y1; y += sty/5) { ctx.moveTo(0, Y(y)); ctx.lineTo(W, Y(y)); }
+  ctx.stroke();
+  ctx.strokeStyle = C.grid; ctx.beginPath();
+  for (let x = Math.ceil(x0/stx)*stx; x <= x1; x += stx) { ctx.moveTo(X(x), 0); ctx.lineTo(X(x), H); }
+  for (let y = Math.ceil(y0/sty)*sty; y <= y1; y += sty) { ctx.moveTo(0, Y(y)); ctx.lineTo(W, Y(y)); }
+  ctx.stroke();
+
+  const ax = Math.min(Math.max(X(0), 0), W), ay = Math.min(Math.max(Y(0), 0), H);
+  ctx.strokeStyle = C.axis; ctx.lineWidth = 1.6; ctx.beginPath();
+  ctx.moveTo(0, ay); ctx.lineTo(W, ay); ctx.moveTo(ax, 0); ctx.lineTo(ax, H); ctx.stroke();
+
+  ctx.fillStyle = C.text; ctx.font = "11px 'Segoe UI',sans-serif";
+  ctx.textAlign = "center";
+  for (let x = Math.ceil(x0/stx)*stx; x <= x1; x += stx) if (Math.abs(x) > stx/2) ctx.fillText(fmt(+x.toFixed(6)), X(x), Math.min(ay + 15, H - 4));
+  ctx.textAlign = "right";
+  for (let y = Math.ceil(y0/sty)*sty; y <= y1; y += sty) if (Math.abs(y) > sty/2) ctx.fillText(fmt(+y.toFixed(6)), Math.max(ax - 6, 30), Y(y) + 4);
+
+  const f = x => a*x*x + b*x + c, A = analizar(a, b, c);
+  const quad = Math.abs(a) > 1e-9;
+
+  if (quad) {                       // eje de simetría
+    ctx.setLineDash([6, 5]); ctx.strokeStyle = "#8a9bb3"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(X(A.h), 0); ctx.lineTo(X(A.h), H); ctx.stroke(); ctx.setLineDash([]);
+  }
+  const trace = () => { ctx.beginPath(); for (let px = 0; px <= W; px += 2) { const y = Y(f(invX(px))); px ? ctx.lineTo(px, y) : ctx.moveTo(px, y); } };
+  if (quad) {                       // zona interior de la parábola
+    const edge = a > 0 ? 0 : H;
+    trace(); ctx.lineTo(W, edge); ctx.lineTo(0, edge); ctx.closePath();
+    const g = ctx.createLinearGradient(0, Y(A.k), 0, edge);
+    g.addColorStop(0, "rgba(47,123,229,.20)"); g.addColorStop(1, "rgba(47,123,229,.02)");
+    ctx.fillStyle = g; ctx.fill();
+  }
+  ctx.strokeStyle = C.curve; ctx.lineWidth = 3.5; ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.shadowColor = "rgba(47,123,229,.45)"; ctx.shadowBlur = 12;
+  trace(); ctx.stroke(); ctx.shadowBlur = 0;
+
+  const dot = (x, y, col, label) => {
+    ctx.globalAlpha = .22; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(x), Y(y), 13, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(X(x), Y(y), 8, 0, 7); ctx.fill();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(x), Y(y), 5.5, 0, 7); ctx.fill();
+    ctx.fillStyle = col; ctx.font = "600 12px 'Segoe UI',sans-serif"; ctx.textAlign = "left";
+    ctx.lineWidth = 4; ctx.strokeStyle = "#fff"; ctx.lineJoin = "round"; ctx.strokeText(label, X(x) + 12, Y(y) - 11);
+    ctx.fillText(label, X(x) + 12, Y(y) - 11);
+  };
+  dot(0, c, C.icept, "(0 ; " + fmt(c) + ")");
+  if (quad) {
+    A.roots.forEach(r => dot(r, 0, C.root, "(" + fmt(r) + " ; 0)"));
+    dot(A.h, A.k, C.vertex, "V(" + fmt(A.h) + " ; " + fmt(A.k) + ")");
+  }
+  if (mouse) {                      // punto bajo el cursor
+    const mx = invX(mouse.x), my = f(mx), px = mouse.x, py = Y(my);
+    ctx.fillStyle = C.curve; ctx.beginPath(); ctx.arc(px, py, 5, 0, 7); ctx.fill();
+    const t = "x = " + fmt(mx) + "   f(x) = " + fmt(my);
+    ctx.font = "600 12px 'Segoe UI',sans-serif";
+    const w = ctx.measureText(t).width + 16, bx = Math.min(px + 12, W - w - 6), by = Math.max(py - 34, 6);
+    ctx.fillStyle = "#172b4d"; ctx.fillRect(bx, by, w, 24);
+    ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.fillText(t, bx + 8, by + 16);
+  }
+}
+
+/* ---------- Actualizar resultados ---------- */
+function update() {
+  a = parseFloat($("na").value) || 0; b = parseFloat($("nb").value) || 0; c = parseFloat($("nc").value) || 0;
+  ["a", "b", "c"].forEach(k => {
+    const v = parseFloat($("n" + k).value) || 0;
+    lim[k] = Math.max(lim[k], Math.ceil(Math.abs(v)/5)*5);
+    $("s" + k).min = -lim[k]; $("s" + k).max = lim[k]; $("s" + k).value = v;
+  });
+  const quad = Math.abs(a) > 1e-9;
+  $("aviso").style.display = quad ? "none" : "block";
+  $("fx").innerHTML = "f(x) = " + (quad ? polinomio(a, b, c) : (fmt(b) + "x + " + fmt(c)));
+  const na = ["r-can","r-ver","r-eje","r-dis","r-rai","r-con","r-ran"];
+  $("r-y").textContent = "(0 ; " + fmt(c) + ")";
+  if (!quad) { na.forEach(i => $(i).textContent = "—"); $("lectura").innerHTML = "<p>Ingresa un valor de a distinto de cero para ver una parábola.</p>"; $("pasos").innerHTML = ""; draw(); return; }
+
+  const A = analizar(a, b, c);
+  $("r-can").textContent = (a === 1 ? "" : a === -1 ? "−" : fmt(a)) + "(x " + (A.h > 0 ? "− " + fmt(A.h) : "+ " + fmt(-A.h)) + ")² " + (A.k < 0 ? "− " : "+ ") + fmt(Math.abs(A.k));
+  $("r-ver").textContent = "(" + fmt(A.h) + " ; " + fmt(A.k) + ")";
+  $("r-eje").textContent = "x = " + fmt(A.h);
+  $("r-dis").textContent = fmt(A.D);
+  $("r-rai").textContent = A.roots.length === 0 ? "No hay raíces reales" : A.roots.length === 1 ? "x = " + fmt(A.roots[0]) : "x₁ = " + fmt(A.roots[0]) + ",  x₂ = " + fmt(A.roots[1]);
+  $("r-con").textContent = a > 0 ? "Hacia arriba (mínimo)" : "Hacia abajo (máximo)";
+  $("r-ran").textContent = a > 0 ? "y ≥ " + fmt(A.k) : "y ≤ " + fmt(A.k);
+
+  const abre = a > 0 ? "Como a es positivo, la parábola abre hacia arriba y su vértice es el punto más bajo: el valor mínimo de la función es " + fmt(A.k) + "."
+                     : "Como a es negativo, la parábola abre hacia abajo y su vértice es el punto más alto: el valor máximo de la función es " + fmt(A.k) + ".";
+  const forma = Math.abs(a) > 1 ? "Con |a| mayor que 1 la curva se ve más cerrada que y = x²." : Math.abs(a) < 1 ? "Con |a| menor que 1 la curva se ve más abierta que y = x²." : "Con |a| = 1 la curva tiene la misma abertura que y = x².";
+  const disc = A.D > 0 ? "Δ = " + fmt(A.D) + " es positivo, por eso la curva corta el eje x en dos puntos."
+             : Math.abs(A.D) < 1e-9 ? "Δ = 0, por eso la curva solo toca el eje x en el vértice."
+             : "Δ = " + fmt(A.D) + " es negativo, por eso la curva nunca toca el eje x.";
+  $("lectura").innerHTML = "<p>" + abre + "</p><p>" + forma + "</p><p>" + disc + "</p><p>Corta el eje y en " + fmt(c) + ", porque f(0) = c.</p>";
+  const sq = Math.sqrt(Math.max(A.D, 0));
+  const pr = A.D > 1e-9 ? "x = (−b ± √Δ) / 2a = (" + fmt(-b) + " ± " + fmt(sq) + ") / " + fmt(2*a) + ", entonces x₁ = " + fmt(A.roots[0]) + " y x₂ = " + fmt(A.roots[1]) + "."
+           : Math.abs(A.D) <= 1e-9 ? "Como Δ = 0, la raíz es doble: x = −b / 2a = " + fmt(A.h) + "."
+           : "Como Δ es negativo, no existe √Δ en los reales y no hay raíces reales.";
+  $("pasos").innerHTML =
+    "<p><b>1) Vértice.</b> x = −b / 2a = −(" + fmt(b) + ") / (2·" + fmt(a) + ") = " + fmt(A.h) + ". Luego f(" + fmt(A.h) + ") = " + fmt(A.k) + ", así que V = (" + fmt(A.h) + " ; " + fmt(A.k) + ").</p>" +
+    "<p><b>2) Discriminante.</b> Δ = b² − 4ac = (" + fmt(b) + ")² − 4·(" + fmt(a) + ")·(" + fmt(c) + ") = " + fmt(A.D) + ".</p>" +
+    "<p><b>3) Raíces.</b> " + pr + "</p>" +
+    "<p><b>4) Corte con y.</b> f(0) = c = " + fmt(c) + ".</p>";
+  draw();
+}
+function setParams(p, ajustar) {
+  lim = {...base};
+  $("na").value = p[0]; $("nb").value = p[1]; $("nc").value = p[2];
+  update(); if (ajustar) fit();
+}
+function fit() {
+  if (Math.abs(a) < 1e-9) return;
+  const A = analizar(a, b, c), xs = [A.h, 0, ...A.roots], ys = [A.k, c, 0];
+  const mnx = Math.min(...xs), mxx = Math.max(...xs), mny = Math.min(...ys), mxy = Math.max(...ys);
+  const xr = Math.max(mxx - mnx, 4), yr = Math.max(mxy - mny, 4);
+  sx = Math.min(Math.max(W/(xr*1.8), 0.02), 150); sy = Math.min(Math.max(H/(yr*1.8), 0.02), 150);
+  cx = (mnx + mxx)/2; cy = (mny + mxy)/2; draw();
+}
+
+/* ---------- Eventos ---------- */
+["a", "b", "c"].forEach(k => {
+  $("s" + k).oninput = () => { $("n" + k).value = $("s" + k).value; update(); };
+  $("n" + k).oninput = update;
+});
+document.querySelectorAll("[data-p]").forEach(el => el.onclick = () => { setParams(el.dataset.p.split(",").map(Number)); sx = sy = 40; cx = cy = 0; draw(); });
+$("zin").onclick = () => { sx = Math.min(sx*1.25, 400); sy = Math.min(sy*1.25, 400); draw(); };
+$("zout").onclick = () => { sx = Math.max(sx/1.25, 0.02); sy = Math.max(sy/1.25, 0.02); draw(); };
+$("fit").onclick = fit;
+$("home").onclick = () => { sx = sy = 40; cx = cy = 0; draw(); };
+cv.addEventListener("wheel", e => { e.preventDefault(); const k = e.deltaY < 0 ? 1.1 : 0.9; sx = Math.min(Math.max(sx*k, 0.02), 400); sy = Math.min(Math.max(sy*k, 0.02), 400); draw(); }, {passive: false});
+cv.addEventListener("pointerdown", e => { drag = {x: e.clientX, y: e.clientY}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", e => {
+  const r = cv.getBoundingClientRect(); mouse = {x: e.clientX - r.left, y: e.clientY - r.top};
+  if (drag) { cx -= (e.clientX - drag.x)/sx; cy += (e.clientY - drag.y)/sy; drag = {x: e.clientX, y: e.clientY}; }
+  draw();
+});
+cv.addEventListener("pointerup", () => drag = null);
+cv.addEventListener("pointerleave", () => { mouse = null; draw(); });
+window.addEventListener("resize", resize);
+
+/* ---------- Aplicación empresarial ---------- */
+function empresa() {
+  const m = +$("m").value, n = +$("n").value, v = +$("v").value, F = +$("F").value;
+  if (!(n > 0)) { $("bres").innerHTML = "<p>La caída del precio n debe ser mayor que cero.</p>"; return null; }
+  if (m <= v) { $("bres").innerHTML = "<p><b>Atención:</b> el precio máximo ($" + fmt(m) + ") no supera el costo variable ($" + fmt(v) + "). Cada unidad vendida deja pérdida, así que con estos datos no conviene producir.</p>"; return [-n, m - v, -F]; }
+  const A = analizar(-n, m - v, -F), q = A.h, p = m - n*q, money = x => "$" + fmt(x);
+  let html = "<p><b>Cantidad que maximiza la utilidad:</b> " + fmt(q) + " unidades.</p>" +
+             "<p><b>Precio de venta recomendado:</b> " + money(p) + " por unidad.</p>" +
+             "<p><b>Utilidad máxima:</b> " + money(A.k) + ".</p>";
+  html += A.roots.length === 2 ? "<p><b>Puntos de equilibrio:</b> entre " + fmt(A.roots[0]) + " y " + fmt(A.roots[1]) + " unidades hay ganancia; fuera de ese intervalo hay pérdida.</p>"
+        : "<p><b>Atención:</b> con estos costos el negocio no logra un punto de equilibrio con ganancia.</p>";
+  $("bres").innerHTML = html;
+  return [-n, m - v, -F];
+}
+["m", "n", "v", "F"].forEach(i => $(i).oninput = empresa);
+$("envia").onclick = () => {
+  const p = empresa(); if (!p) return;
+  document.querySelector('[data-tab="sim"]').click();
+  setParams(p.map(x => +x.toFixed(4)), false); fit();
+};
+
+
+/* ---------- Casos de prueba ---------- */
+function casos() {
+  const T = [
+    ["Caso 1: datos iniciales, U(q) = −2q² + 80q − 300", [-2,80,-300], {"Discriminante":4000, "Cantidad óptima q":20, "Utilidad máxima U":500, "Raíz q₁":4.19, "Raíz q₂":35.81}],
+    ["Caso 2: sube el arriendo, U(q) = −2q² + 80q − 600", [-2,80,-600], {"Discriminante":1600, "Cantidad óptima q":20, "Utilidad máxima U":200, "Raíz q₁":10, "Raíz q₂":30}],
+    ["Caso 3: sube la tela, U(q) = −2q² + 60q − 300", [-2,60,-300], {"Discriminante":1200, "Cantidad óptima q":15, "Utilidad máxima U":150, "Raíz q₁":6.34, "Raíz q₂":23.66}],
+    ["Caso 4: caso especial, U(q) = −2q² + 80q − 900", [-2,80,-900], {"Discriminante":-800, "Cantidad óptima q":20, "Utilidad máxima U":-100}]
+  ];
+  let h = "<tr><th>Magnitud</th><th>Analítico</th><th>Simulador</th><th>Diferencia</th><th>Error (%)</th></tr>";
+  T.forEach(([t, p, ref]) => {
+    const A = analizar(...p);
+    const sim = {"Discriminante":A.D, "Cantidad óptima q":A.h, "Utilidad máxima U":A.k, "Raíz q₁":A.roots[0], "Raíz q₂":A.roots[1]};
+    h += '<tr class="cs"><td colspan="5">' + t + '</td></tr>';
+    Object.keys(ref).forEach(k => {
+      const d = Math.abs(ref[k] - sim[k]), e = ref[k] ? d/Math.abs(ref[k])*100 : 0;
+      const f4 = n => (Math.abs(n) < 1e-9 ? 0 : n).toLocaleString("es-CO", {maximumFractionDigits: 4}).replace("-", "−");
+      h += "<tr><td>" + k + '</td><td class="n">' + f4(ref[k]) + '</td><td class="n">' + f4(sim[k]) + '</td><td class="n">' + f4(d) + '</td><td class="n">' + f4(e) + "</td></tr>";
+    });
+  });
+  $("cmp").innerHTML = h;
+}
+casos();
+
+
+/* ---------- Informe imprimible ---------- */
+function informe() {
+  if (document.querySelector("nav button.on").dataset.tab !== "sim") document.querySelector('[data-tab="sim"]').click();
+  if (Math.abs(a) < 1e-9) { alert("Con a = 0 no hay parábola. Escribe un valor de a distinto de cero para generar el informe."); return; }
+  mouse = null; draw();
+  const img = cv.toDataURL("image/png");
+  const fila = (t, id) => "<tr><th>" + t + "</th><td>" + $(id).textContent + "</td></tr>";
+  const hoy = new Date().toLocaleDateString("es-CO", {day:"numeric", month:"long", year:"numeric"});
+  const m = +$("m").value, n = +$("n").value, v = +$("v").value, F = +$("F").value;
+  $("informe").innerHTML =
+    "<h1>Informe del simulador: funciones cuadráticas y parábolas</h1>" +
+    '<div class="meta">Universidad de Pamplona · Administración de Empresas · Introducción a la Matemática · Grupo N.º 8<br>' +
+    "Docente: Wilson Armando Castellanos Vera<br>Integrantes: Harold Josue Lozano Misse, José Daniel Colmenares Sánchez, Alvaro Stevan Takemiche Estupiñan, Alber Alexander Moreno Cárdenas<br>Generado el " + hoy + "</div>" +
+    "<h2>1. Función analizada</h2><p style='font-size:15pt;text-align:center'>" + $("fx").innerHTML + "</p>" +
+    "<p>Coeficientes: a = " + fmt(a) + ", b = " + fmt(b) + ", c = " + fmt(c) + ".</p>" +
+    "<h2>2. Gráfica</h2><img src='" + img + "' alt='Gráfica de la parábola'>" +
+    "<h2>3. Resultados</h2><table>" + fila("Vértice","r-ver") + fila("Raíces","r-rai") + fila("Eje de simetría","r-eje") + fila("Discriminante (Δ)","r-dis") +
+    fila("Corte con el eje y","r-y") + fila("Concavidad","r-con") + fila("Rango","r-ran") + "<tr><th>Dominio</th><td>Todos los reales</td></tr>" + fila("Forma canónica","r-can") + "</table>" +
+    "<h2>4. Procedimiento paso a paso</h2>" + $("pasos").innerHTML +
+    "<h2>5. Interpretación</h2>" + $("lectura").innerHTML +
+    (n > 0 && m > v ? "<h2>6. Referencia: módulo empresarial</h2><p>Con los datos del módulo empresarial (precio máximo $" + fmt(m) + ", caída del precio " + fmt(n) + " por unidad, costo variable $" + fmt(v) + " y costos fijos $" + fmt(F) + "), la utilidad es U(q) = " + polinomio(-n, m - v, -F).replace("x", "q") + ".</p>" + $("bres").innerHTML : "");
+  const img0 = $("informe").querySelector("img");
+  const go = () => window.print();
+  img0.complete ? go() : (img0.onload = go);
+}
+$("informe-btn").onclick = informe;
+$("informe-btn2").onclick = informe;
+
+/* ---------- Inicio ---------- */
+setParams([1, -4, 3]); empresa(); resize();
+</script>
+</body>
+</html>
